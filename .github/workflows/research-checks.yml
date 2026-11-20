@@ -1,0 +1,20 @@
+name: Research checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  clean-checkout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -B -m unittest discover -s genesis_1_0_1 -q
+      - run: python -B -m unittest -q homer.becoming.test_becoming
+      - run: python -B scripts/verify_public_evidence.py
+      - run: python -B -m homer.becoming.runner --suite vertical --out results/ci-vertical
+      - run: python -B -m homer.becoming.evolve results/ci-evolution
